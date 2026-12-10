@@ -27,8 +27,14 @@ def aggregate_campaigns(*reports: list[dict], sort_by: str = "ctr", reverse: boo
         )
         -> [{..., "campaign_id": "a", "ctr": 0.05, ...}, {..., "campaign_id": "b", "ctr": 0.03, ...}]
     """
-    # TODO: ваш код здесь
-    ...
+    result = []
+    for report in reports:
+        for record in report:
+            row = record.copy()
+            row["ctr"] = row["clicks"] / row["impressions"] if row["impressions"] != 0 else 0.0
+            row["cpc"] = row["spend"] / row["clicks"] if row["clicks"] != 0 else 0.0
+            result.append(row)
+    return sorted(result, key=lambda row: row[sort_by], reverse=reverse)
 
 
 def log_alert(campaign_id: str, message: str, log: list[str] | None = None, **tags) -> list[str]:
@@ -52,8 +58,14 @@ def log_alert(campaign_id: str, message: str, log: list[str] | None = None, **ta
         log_alert("c", "spend spike", severity="high", channel="email")
         -> ["c: spend spike [channel=email, severity=high]"]
     """
-    # TODO: ваш код здесь
-    ...
+    if log is None:
+        log = []
+    entry = f"{campaign_id}: {message}"
+    if tags:
+        tag_text = ", ".join(f"{name}={tags[name]}" for name in sorted(tags))
+        entry += f" [{tag_text}]"
+    log.append(entry)
+    return log
 
 
 if __name__ == "__main__":

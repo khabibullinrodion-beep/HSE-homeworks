@@ -25,18 +25,21 @@ def filter_and_sort(
         )
         -> [{"campaign_id": "a", "clicks": 10}]
     """
-    # TODO: ваш код здесь
-    ...
+    filtered = [campaign for campaign in campaigns if predicate(campaign)]
+    return sorted(filtered, key=key, reverse=reverse)
 
 
-# TODO: замените None на lambda-выражение (именно lambda, не def).
+# Ключ задаётся lambda-выражением.
 #
 # Ключ для сортировки кампаний: по CTR (clicks / impressions) по убыванию;
 # при равном CTR - по campaign_id по возрастанию (лексикографически).
 # Если impressions == 0, считать CTR равным 0 (а не бросать исключение).
 #
 # Использование: sorted(campaigns, key=ctr_desc_then_id_asc)
-ctr_desc_then_id_asc = None
+ctr_desc_then_id_asc = lambda campaign: (
+    -(campaign["clicks"] / campaign["impressions"] if campaign["impressions"] != 0 else 0.0),
+    campaign["campaign_id"],
+)
 
 
 if __name__ == "__main__":

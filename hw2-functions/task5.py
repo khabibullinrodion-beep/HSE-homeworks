@@ -5,7 +5,7 @@
 дались легко.
 """
 
-import functools  # noqa: F401  (пригодится для functools.wraps)
+import functools
 
 
 def memoize(func):
@@ -30,8 +30,15 @@ def memoize(func):
         slow_square(5)  # calls всё ещё == [5] - результат взят из кэша
         slow_square(6)  # calls == [5, 6] - новый аргумент, кэша нет
     """
-    # TODO: ваш код здесь
-    ...
+    cache = {}
+
+    @functools.wraps(func)
+    def wrapper(*args):
+        if args not in cache:
+            cache[args] = func(*args)
+        return cache[args]
+
+    return wrapper
 
 
 if __name__ == "__main__":

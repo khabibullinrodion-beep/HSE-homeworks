@@ -20,8 +20,13 @@ def parse_campaign(line: str) -> dict:
         parse_campaign("ADV01-001;1000;50;30.0")
         -> {"campaign_id": "ADV01-001", "impressions": 1000, "clicks": 50, "spend": 30.0}
     """
-    # TODO: ваш код здесь
-    ...
+    campaign_id, impressions, clicks, spend = line.strip().split(";")
+    return {
+        "campaign_id": campaign_id,
+        "impressions": int(impressions),
+        "clicks": int(clicks),
+        "spend": float(spend),
+    }
 
 
 def calc_ctr(clicks: int, impressions: int) -> float:
@@ -35,8 +40,7 @@ def calc_ctr(clicks: int, impressions: int) -> float:
         calc_ctr(50, 1000) -> 0.05
         calc_ctr(0, 0) -> 0.0
     """
-    # TODO: ваш код здесь
-    ...
+    return clicks / impressions if impressions > 0 else 0.0
 
 
 def calc_cpc(spend: float, clicks: int) -> float:
@@ -49,8 +53,7 @@ def calc_cpc(spend: float, clicks: int) -> float:
         calc_cpc(30.0, 50) -> 0.6
         calc_cpc(75.0, 0) -> 0.0
     """
-    # TODO: ваш код здесь
-    ...
+    return spend / clicks if clicks > 0 else 0.0
 
 
 def merge_duplicate_campaigns(records: list[dict]) -> list[dict]:
@@ -78,8 +81,15 @@ def merge_duplicate_campaigns(records: list[dict]) -> list[dict]:
             {"campaign_id": "b", "impressions": 200, "clicks": 20, "spend": 8.0},
         ]
     """
-    # TODO: ваш код здесь
-    ...
+    merged = {}
+    for record in records:
+        campaign_id = record["campaign_id"]
+        if campaign_id not in merged:
+            merged[campaign_id] = record.copy()
+        else:
+            for field in ("impressions", "clicks", "spend"):
+                merged[campaign_id][field] += record[field]
+    return list(merged.values())
 
 
 def format_report(rows: list[dict]) -> str:
@@ -98,8 +108,12 @@ def format_report(rows: list[dict]) -> str:
         format_report([{"campaign_id": "a", "impressions": 1000, "clicks": 50, "spend": 30.0}])
         -> "a: CTR=5.00% CPC=0.60"
     """
-    # TODO: ваш код здесь
-    ...
+    lines = []
+    for row in rows:
+        ctr = calc_ctr(row["clicks"], row["impressions"])
+        cpc = calc_cpc(row["spend"], row["clicks"])
+        lines.append(f"{row['campaign_id']}: CTR={ctr:.2%} CPC={cpc:.2f}")
+    return "\n".join(lines)
 
 
 if __name__ == "__main__":
